@@ -9,17 +9,16 @@ Designed for Dell PowerEdge R730xd with third-party GPUs
 (e.g. NVIDIA Tesla P40) that iDRAC doesn't natively support.
 """
 
-import subprocess
-import time
 import logging
-import sys
-import signal
 import os
-from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
 from datetime import datetime
+from pathlib import Path
 
 import yaml
-
 
 # ---------------------------------------------------------------------------
 # Logging setup
@@ -103,7 +102,7 @@ def load_config(config_path: str) -> tuple[dict, list[str]]:
         user_config = yaml.safe_load(f) or {}
 
     if not isinstance(user_config, dict):
-        raise ValueError(
+        raise ValueError(  # noqa: TRY004
             f"Config file {config_path} must be a YAML mapping, got {type(user_config).__name__}"
         )
 
@@ -130,6 +129,7 @@ def run_command(cmd: str, logger: logging.Logger) -> tuple[int, str]:
     try:
         result = subprocess.run(
             cmd.split(),
+            check=False,
             capture_output=True,
             text=True,
             timeout=10,
@@ -138,7 +138,7 @@ def run_command(cmd: str, logger: logging.Logger) -> tuple[int, str]:
     except subprocess.TimeoutExpired:
         logger.error(f"Command timed out: {cmd}")
         return -1, ""
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error(f"Command failed: {cmd} — {e}")
         return -1, ""
 
